@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # Redis Server
+  redis:
+    image: redis:7.2-alpine
+    container_name: redis-pubsub
+    ports:
+      - "6379:6379"
+    environment:
+      - REDIS_PASSWORD=123456
+    command: >
+      redis-server 
+      --requirepass 123456
+      --appendonly yes
+      --appendfsync everysec
+      --notify-keyspace-events KEA
+    volumes:
+      - redis-data:/data
+    networks:
+      - pubsub-network
+    restart: unless-stopped
+
+  # Redis Insight - GUI quản lý Redis (có Pub/Sub monitoring)
+  redis-insight:
+    image: redislabs/redisinsight:latest
+    container_name: redis-insight
+    ports:
+      - "8001:8001"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=123456
+    depends_on:
+      - redis
+    networks:
+      - pubsub-network
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+    driver: local
+
+networks:
+  pubsub-network:
+    driver: bridge

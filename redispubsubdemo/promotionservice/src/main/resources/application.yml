@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: promotion-service
+
+  # Redis Configuration
+  redis:
+    host: localhost
+    port: 6379
+    password: 123456
+    timeout: 3000ms
+    lettuce:
+      pool:
+        max-active: 20
+        max-idle: 10
+        min-idle: 5
+
+server:
+  port: 8081
+
+logging:
+  level:
+    com.example.promotion: DEBUG
+    org.springframework.data.redis: DEBUG
+
+# Redis Pub/Sub Channel
+redis:
+  channel:
+    promotion-updates: promotion-updates
